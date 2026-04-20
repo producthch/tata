@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="ms" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengembaraan Ilmu Tata</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:'Nunito',sans-serif}
+.game-wrapper{height:100%;width:100%;overflow-y:auto;overflow-x:hidden}
+h1,h2,h3,.fredoka{font-family:'Fredoka',sans-serif}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(255,200,0,.3),0 0 40px rgba(255,200,0,.1)}50%{box-shadow:0 0 40px rgba(255,200,0,.7),0 0 60px rgba(255,200,0,.3)}}
+@keyframes sparkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+@keyframes bounceIn{0%{transform:scale(0);opacity:0}50%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes starPop{0%{transform:scale(0) rotate(-180deg);opacity:0}70%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(300px) rotate(720deg);opacity:0}}
+@keyframes wiggle{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}10%{transform:scale(1.1)}20%{transform:scale(1)}}
+@keyframes tada{0%{transform:rotate(0deg) scale(1)}10%,20%{transform:rotate(-3deg) scale(1.05)}30%,50%,70%,90%{transform:rotate(3deg) scale(1.05)}40%,60%,80%{transform:rotate(-3deg) scale(1.05)}100%{transform:rotate(0deg) scale(1)}}
+@keyframes rainbow{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+.float-anim{animation:float 3s ease-in-out infinite}
+.glow-anim{animation:glow 2.5s ease-in-out infinite}
+.sparkle{animation:sparkle 1.5s ease-in-out infinite}
+.bounce-in{animation:bounceIn .6s cubic-bezier(.68,-.55,.27,1.55)}
+.slide-up{animation:slideUp .5s ease-out forwards}
+.pulse-anim{animation:pulse 2s ease-in-out infinite}
+.star-pop{animation:starPop .5s cubic-bezier(.68,-.55,.27,1.55) forwards}
+.shake-anim{animation:shake .4s ease-in-out}
+.wiggle-anim{animation:wiggle .8s ease-in-out infinite}
+.bounce-anim{animation:bounce .8s ease-in-out infinite}
+.heartbeat{animation:heartBeat .6s}
+.tada{animation:tada .8s}
+.rainbow-text{animation:rainbow 3s linear infinite}
+.screen{display:none;height:100%;width:100%}
+.screen.active{display:flex;flex-direction:column}
+.btn-game{transition:all .2s cubic-bezier(.34,.1,.64,.8);cursor:pointer;user-select:none;border:none;position:relative;overflow:hidden}
+.btn-game:hover{transform:scale(1.08);filter:brightness(1.1)}
+.btn-game:active{transform:scale(.92)}
+.btn-game::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.3) 0%,transparent 70%);opacity:0;transition:opacity .3s}
+.btn-game:hover::before{opacity:1}
+.subject-card{transition:all .3s cubic-bezier(.34,.1,.64,.8);position:relative;overflow:hidden}
+.subject-card:hover{transform:translateY(-8px);filter:drop-shadow(0 12px 20px rgba(0,0,0,.3))}
+.subject-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 0%,rgba(255,255,255,.1) 100%);opacity:0;transition:opacity .3s}
+.subject-card:hover::before{opacity:1}
+.subject-card.locked{opacity:.5;pointer-events:none;filter:grayscale(.7)}
+.level-btn{transition:all .3s;position:relative}
+.level-btn.locked{opacity:.4;pointer-events:none}
+.level-btn:hover:not(.locked){transform:scale(1.05);filter:drop-shadow(0 8px 16px rgba(0,0,0,.3))}
+.progress-bar{height:12px;border-radius:9999px;overflow:hidden;background:rgba(255,255,255,.15);box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.progress-fill{height:100%;border-radius:9999px;transition:width .6s cubic-bezier(.34,.1,.64,.8);box-shadow:0 0 10px currentColor}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;padding:14px 28px;border-radius:16px;font-weight:700;animation:slideUp .3s ease-out;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);backdrop-filter:blur(10px)}
+.option-btn{transition:all .2s;cursor:pointer;position:relative;overflow:hidden}
+.option-btn:hover:not(:disabled){transform:scale(1.05);filter:brightness(1.1)}
+.option-btn.correct{background:#22c55e!important;color:#fff!important;border-color:#16a34a!important;animation:tada .6s}
+.option-btn.wrong{background:#ef4444!important;color:#fff!important;border-color:#dc2626!important;animation:shake .4s}
+.drag-item{cursor:grab;touch-action:none;user-select:none;transition:transform .15s}
+.drag-item:active{cursor:grabbing;transform:scale(1.08)}
+.drop-zone{min-height:50px;border:2px dashed #94a3b8;border-radius:12px;transition:all .2s}
+.drop-zone.drag-over{border-color:#3b82f6;background:rgba(59,130,246,.1);transform:scale(1.02)}
+.drop-zone.filled{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.1)}
+.star-display{display:inline-block}
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confetti 1.5s ease-out forwards;pointer-events:none;z-index:9999}
+.timer-bar{height:8px;border-radius:9999px;overflow:hidden;background:rgba(255,255,255,.15)}
+.timer-fill{height:100%;border-radius:9999px;transition:width .1s linear;box-shadow:0 0 12px currentColor}
+.world-badge{font-size:3rem;display:inline-block;animation:bounce-anim .8s ease-in-out infinite}
+.hero-card{position:relative;border-radius:2rem;overflow:hidden;backdrop-filter:blur(20px)}
+.hero-card::after{content:'';position:absolute;inset:0;border-radius:2rem;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.2),transparent 60%);pointer-events:none}
+.card-shimmer{position:absolute;inset:-50%;background:linear-gradient(45deg,transparent,rgba(255,255,255,.2),transparent);animation:slide 3s infinite}
+@keyframes slide{0%{transform:translateX(-100%)translateY(-100%)}100%{transform:translateX(100%)translateY(100%)}}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div class="game-wrapper" id="app" style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)"><!-- TOAST -->
+   <div id="toast" class="toast hidden"></div><!-- LANDING SCREEN -->
+   <div id="screen-landing" class="screen active">
+    <div class="flex flex-col items-center justify-center h-full px-4 py-6 text-center relative overflow-hidden"><!-- BG sparkles -->
+     <div class="absolute inset-0 pointer-events-none" id="landing-sparkles"></div>
+     <div class="relative z-10 flex flex-col items-center max-w-lg w-full"><!-- Hero Image -->
+      <div id="hero-container" class="relative cursor-pointer mb-6 float-anim group" onclick="goToScreen('screen-dashboard')">
+       <div class="absolute -inset-2 rounded-full bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-400 opacity-40 blur-lg group-hover:opacity-60 transition-opacity duration-300"></div>
+       <div id="hero-image-wrapper" class="relative w-40 h-40 sm:w-52 sm:h-52 rounded-full overflow-hidden border-6 border-yellow-400 glow-anim flex items-center justify-center shadow-2xl" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+        <div id="hero-svg" class="w-full h-full flex items-center justify-center">
+         <svg viewbox="0 0 200 200" width="100%" height="100%"><circle cx="100" cy="85" r="45" fill="#FFD93D" /> <circle cx="85" cy="78" r="6" fill="#1a1a2e" /><circle cx="115" cy="78" r="6" fill="#1a1a2e" /> <path d="M85 98 Q100 112 115 98" stroke="#1a1a2e" stroke-width="3" fill="none" stroke-linecap="round" /> <rect x="75" y="125" width="50" height="45" rx="8" fill="#3b82f6" /> <rect x="65" y="130" width="15" height="8" rx="4" fill="#FFD93D" /> <rect x="120" y="130" width="15" height="8" rx="4" fill="#FFD93D" /> <rect x="82" y="170" width="14" height="18" rx="5" fill="#FFD93D" /> <rect x="104" y="170" width="14" height="18" rx="5" fill="#FFD93D" /> <path d="M70 55 Q100 25 130 55" stroke="#FFD93D" stroke-width="4" fill="none" /> <circle cx="60" cy="52" r="5" fill="#ef4444" /> <text x="100" y="150" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">
+           T
+          </text>
+         </svg>
+        </div><img id="hero-img" class="w-full h-full object-cover hidden" alt="Tata" loading="lazy" onerror="this.classList.add('hidden');document.getElementById('hero-svg').classList.remove('hidden');">
+       </div>
+       <div class="absolute -top-2 -right-2 w-10 h-10 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-full flex items-center justify-center sparkle shadow-lg" style="filter:drop-shadow(0 0 8px rgba(255,200,0,.6))"><i data-lucide="star" class="w-5 h-5 text-yellow-900"></i>
+       </div>
+      </div>
+      <h1 id="title-text" class="fredoka text-3xl sm:text-5xl font-black text-white mb-2 bounce-in" style="text-shadow:0 4px 20px rgba(255,200,0,.5),0 0 40px rgba(255,200,0,.3);letter-spacing:2px">PENGEMBARAAN ILMU TATA</h1>
+      <p id="welcome-text-el" class="text-yellow-200 mb-6 text-base sm:text-lg font-semibold">Selamat datang ke dunia ilmu!</p><!-- Stats -->
+      <div class="flex gap-3 mb-6 flex-wrap justify-center slide-up" style="animation-delay:.2s">
+       <div class="bg-white/10 backdrop-blur rounded-2xl px-5 py-3 text-center border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:scale-105">
+        <div class="flex items-center gap-2 justify-center" id="landing-stars"><span class="text-2xl">⭐</span><span class="text-yellow-400 font-bold text-lg" id="landing-star-count">0</span>
+        </div>
+        <p class="text-white/70 text-xs mt-1 font-semibold">Bintang</p>
+       </div>
+       <div class="bg-white/10 backdrop-blur rounded-2xl px-5 py-3 text-center border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:scale-105">
+        <p class="text-green-400 font-bold text-lg" id="landing-daily">0</p>
+        <p class="text-white/70 text-xs mt-1 font-semibold">Skor Harian</p>
+       </div>
+       <div class="bg-white/10 backdrop-blur rounded-2xl px-5 py-3 text-center border border-white/20 shadow-lg hover:shadow-2xl transition-all hover:scale-105">
+        <p class="text-blue-400 font-bold text-lg" id="landing-total">0</p>
+        <p class="text-white/70 text-xs mt-1 font-semibold">Skor Terkumpul</p>
+       </div>
+      </div><button class="btn-game fredoka text-lg sm:text-2xl font-bold text-white px-10 py-4 rounded-2xl glow-anim slide-up shadow-2xl hover:shadow-3xl" style="background:linear-gradient(135deg,#f59e0b,#ef4444);animation-delay:.4s;text-shadow:0 2px 4px rgba(0,0,0,.3)" onclick="playClickSound();goToScreen('screen-menu')"> 🚀 Mula Pengembaraan </button>
+     </div>
+    </div>
+   </div><!-- MAIN MENU -->
+   <div id="screen-menu" class="screen">
+    <div class="flex flex-col h-full">
+     <div class="p-4 flex items-center justify-between" style="background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)"><button class="btn-game text-white/70 p-2 rounded-xl hover:bg-white/10" onclick="playClickSound();goToScreen('screen-landing')"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+      <div class="flex gap-3 items-center">
+       <div class="flex items-center gap-1">
+        <i data-lucide="star" class="w-4 h-4 text-yellow-400"></i><span class="text-yellow-400 font-bold text-sm" id="menu-stars">0</span>
+       </div>
+       <div class="bg-white/10 rounded-lg px-3 py-1">
+        <span class="text-blue-400 font-bold text-sm" id="menu-total">0</span>
+       </div>
+      </div>
+     </div>
+     <div class="flex-1 overflow-y-auto p-4 w-full">
+      <div class="max-w-2xl mx-auto space-y-4">
+       <h2 class="fredoka text-2xl text-white font-bold text-center">Menu Utama</h2><!-- Quick Stats -->
+       <div class="grid grid-cols-2 gap-3">
+        <div class="bg-gradient-to-br from-yellow-400/20 to-yellow-500/10 backdrop-blur rounded-2xl p-4 text-center border border-yellow-400/30 shadow-lg">
+         <div class="flex items-center gap-2 justify-center mb-1">
+          <span class="text-2xl">⭐</span><span class="text-yellow-400 fredoka font-black text-xl" id="menu-stars-count">0</span>
+         </div>
+         <p class="text-white/70 text-xs font-semibold">Bintang Terkumpul</p>
+        </div>
+        <div class="bg-gradient-to-br from-blue-400/20 to-blue-500/10 backdrop-blur rounded-2xl p-4 text-center border border-blue-400/30 shadow-lg">
+         <p class="text-blue-400 font-black text-xl" id="menu-score-total">0</p>
+         <p class="text-white/70 text-xs font-semibold">Skor Terkumpul</p>
+        </div>
+       </div><!-- Progress Radar Chart -->
+       <div class="bg-white/5 backdrop-blur rounded-3xl p-6 border border-white/10 shadow-lg">
+        <h3 class="fredoka text-white font-bold text-lg mb-4 text-center">📈 Kemajuan Subjek</h3>
+        <svg id="progress-chart" viewbox="0 0 300 300" class="w-full max-w-xs mx-auto" style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3))"></svg>
+       </div><!-- Score Bars -->
+       <div class="bg-white/5 backdrop-blur rounded-3xl p-6 border border-white/10 shadow-lg">
+        <h3 class="fredoka text-white font-bold text-lg mb-4">🎯 Skor Setiap Subjek</h3>
+        <div class="space-y-3" id="score-bars"></div>
+       </div><!-- Action Buttons -->
+       <div class="flex flex-col gap-3 sticky bottom-4"><button class="btn-game fredoka text-lg font-bold text-white px-10 py-4 rounded-2xl w-full" style="background:linear-gradient(135deg,#8b5cf6,#6366f1)" onclick="playClickSound();startAdventure()"> 📖 Mod Pengembaraan </button> <button class="btn-game fredoka text-lg font-bold text-white px-10 py-4 rounded-2xl w-full" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)" onclick="playClickSound();goToScreen('screen-challenge')"> ⚔️ Mod Cabaran </button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- ADVENTURE MODE - Subject Selection -->
+   <div id="screen-adventure" class="screen">
+    <div class="flex flex-col h-full">
+     <div class="p-4 flex items-center justify-between" style="background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)"><button class="btn-game text-white/70 p-2 rounded-xl hover:bg-white/10" onclick="playClickSound();goToScreen('screen-menu')"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+      <h3 class="fredoka text-white font-bold text-lg">Mod Pengembaraan</h3>
+      <div class="w-8"></div>
+     </div>
+     <div class="flex-1 overflow-y-auto p-4" id="adventure-subjects"></div>
+    </div>
+   </div><!-- CHALLENGE MODE - Subject Selection -->
+   <div id="screen-challenge" class="screen">
+    <div class="flex flex-col h-full">
+     <div class="p-4 flex items-center justify-between" style="background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)"><button class="btn-game text-white/70 p-2 rounded-xl hover:bg-white/10" onclick="playClickSound();goToScreen('screen-menu')"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+      <h3 class="fredoka text-white font-bold text-lg">Mod Cabaran</h3>
+      <div class="w-8"></div>
+     </div>
+     <div class="flex-1 overflow-y-auto p-4" id="challenge-subjects"></div>
+    </div>
+   </div><!-- LEVEL SELECT -->
+   <div id="screen-levels" class="screen">
+    <div class="flex flex-col h-full">
+     <div class="p-4 flex items-center justify-between" style="background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)"><button class="btn-game text-white/70 p-2 rounded-xl hover:bg-white/10" onclick="playClickSound();goToScreen('screen-challenge')"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+      <h3 class="fredoka text-white font-bold text-lg" id="level-subject-title">Level</h3>
+      <div class="w-8"></div>
+     </div>
+     <div class="flex-1 overflow-y-auto p-4 flex flex-col items-center gap-3" id="level-list"></div>
+    </div>
+   </div><!-- STORY INTRO -->
+   <div id="screen-story" class="screen">
+    <div class="flex flex-col items-center justify-center h-full p-6 text-center">
+     <div class="max-w-md w-full bg-white/10 backdrop-blur rounded-3xl p-6 bounce-in">
+      <div class="text-5xl mb-4" id="story-emoji">
+       🌳
+      </div>
+      <h2 class="fredoka text-2xl text-white font-bold mb-2" id="story-title">Hutan Kata</h2>
+      <p class="text-white/80 mb-5 text-sm leading-relaxed" id="story-text"></p><button class="btn-game fredoka font-bold text-white px-8 py-3 rounded-xl" style="background:linear-gradient(135deg,#f59e0b,#ef4444)" onclick="playClickSound();startQuiz()"> Mula! 🎮 </button>
+     </div>
+    </div>
+   </div><!-- QUIZ SCREEN -->
+   <div id="screen-quiz" class="screen">
+    <div class="flex flex-col h-full"><!-- Top bar -->
+     <div class="p-3 flex items-center gap-3" style="background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)"><button class="btn-game text-white/70 p-1.5 rounded-lg hover:bg-white/10" onclick="playClickSound();confirmQuit()"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div class="flex-1">
+       <div class="progress-bar bg-white/10">
+        <div class="progress-fill" id="quiz-progress" style="background:linear-gradient(90deg,#22c55e,#16a34a);width:0%"></div>
+       </div>
+      </div><span class="text-white/70 text-sm font-bold" id="quiz-counter">1/15</span>
+      <div class="flex items-center gap-1">
+       <i data-lucide="star" class="w-4 h-4 text-yellow-400"></i><span class="text-yellow-400 font-bold text-sm" id="quiz-score">0</span>
+      </div>
+     </div><!-- Timer -->
+     <div class="px-3 hidden" id="timer-container">
+      <div class="timer-bar bg-white/10">
+       <div class="timer-fill bg-red-500" id="timer-fill" style="width:100%"></div>
+      </div>
+     </div><!-- Question -->
+     <div class="flex-1 overflow-y-auto p-4 flex flex-col items-center">
+      <div class="max-w-lg w-full">
+       <div class="bg-white/10 backdrop-blur rounded-2xl p-5 mb-4 bounce-in" id="question-card">
+        <p class="text-white font-bold text-center text-base sm:text-lg" id="question-text"></p>
+       </div>
+       <div id="options-container" class="flex flex-col gap-2.5"></div>
+      </div>
+     </div>
+    </div>
+   </div><!-- QUIT CONFIRM -->
+   <div id="quit-overlay" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 max-w-xs w-full text-center bounce-in">
+     <p class="text-white font-bold mb-4">Keluar dari kuiz ini?</p>
+     <div class="flex gap-3 justify-center"><button class="btn-game px-5 py-2 rounded-xl bg-white/10 text-white font-bold" onclick="document.getElementById('quit-overlay').classList.add('hidden')">Tidak</button> <button class="btn-game px-5 py-2 rounded-xl bg-red-500 text-white font-bold" onclick="quitQuiz()">Ya, keluar</button>
+     </div>
+    </div>
+   </div><!-- RESULTS SCREEN -->
+   <div id="screen-results" class="screen">
+    <div class="flex flex-col items-center justify-center h-full p-4 text-center">
+     <div class="max-w-md w-full">
+      <div class="text-5xl mb-3 bounce-in">
+       🏆
+      </div>
+      <h2 class="fredoka text-2xl text-white font-bold mb-2 bounce-in">Tahniah!</h2>
+      <div class="flex justify-center gap-1 mb-3" id="result-stars"></div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-5 mb-4 slide-up">
+       <div class="grid grid-cols-2 gap-3 text-center">
+        <div>
+         <p class="text-white/60 text-xs">Betul</p>
+         <p class="text-green-400 font-bold text-xl" id="result-correct">0</p>
+        </div>
+        <div>
+         <p class="text-white/60 text-xs">Salah</p>
+         <p class="text-red-400 font-bold text-xl" id="result-wrong">0</p>
+        </div>
+        <div>
+         <p class="text-white/60 text-xs">Skor</p>
+         <p class="text-yellow-400 font-bold text-xl" id="result-score">0</p>
+        </div>
+        <div>
+         <p class="text-white/60 text-xs">Bonus</p>
+         <p class="text-blue-400 font-bold text-xl" id="result-bonus">0</p>
+        </div>
+       </div>
+      </div>
+      <div class="flex flex-col gap-2"><button class="btn-game fredoka font-bold text-white px-6 py-3 rounded-xl w-full" style="background:linear-gradient(135deg,#22c55e,#16a34a)" onclick="playClickSound();goBackFromResults()">Teruskan ▶</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- DASHBOARD -->
+   <div id="screen-dashboard" class="screen">
+    <div class="flex flex-col h-full">
+     <div class="p-4 flex items-center justify-between" style="background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)"><button class="btn-game text-white/70 p-2 rounded-xl hover:bg-white/10" onclick="playClickSound();goToScreen('screen-landing')"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+      <h3 class="fredoka text-white font-bold text-lg">Dashboard</h3>
+      <div class="w-8"></div>
+     </div>
+     <div class="flex-1 overflow-y-auto p-4 space-y-4" id="dashboard-content"></div>
+    </div>
+   </div>
+  </div>
+  <script>
+// ==================== AUDIO ====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudio(){if(!audioCtx)audioCtx=new AudioCtx();return audioCtx}
+function playTone(freq,dur,type='sine',vol=.15){
+try{const a=getAudio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.stop(a.currentTime+dur)}catch(e){}
+}
+function playClickSound(){playTone(800,.08,'sine',.1);setTimeout(()=>playTone(1000,.06,'sine',.08),50)}
+function playCorrectSound(){playTone(523,.1,'sine',.12);setTimeout(()=>playTone(659,.1,'sine',.12),100);setTimeout(()=>playTone(784,.15,'sine',.12),200)}
+function playWrongSound(){playTone(200,.2,'sawtooth',.08);setTimeout(()=>playTone(180,.2,'sawtooth',.08),150)}
+function playStarSound(i){setTimeout(()=>playTone(600+i*100,.15,'sine',.1),i*200)}
+function playVictorySound(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,.2,'sine',.1),i*150))}
+
+// ==================== STATE ====================
+const SUBJECTS = [
+{id:'bm',name:'Bahasa Malaysia',emoji:'🌳',world:'Hutan Kata',color:'#22c55e',colorDark:'#16a34a'},
+{id:'en',name:'English',emoji:'🏙️',world:'Bandar Bahasa',color:'#3b82f6',colorDark:'#2563eb'},
+{id:'math',name:'Matematik',emoji:'👑',world:'Kerajaan Nombor',color:'#f59e0b',colorDark:'#d97706'},
+{id:'science',name:'Sains',emoji:'🔬',world:'Dunia Eksperimen',color:'#8b5cf6',colorDark:'#7c3aed'},
+{id:'kafa',name:'KAFA',emoji:'💚',world:'Pengembaraan Hati',color:'#ec4899',colorDark:'#db2777'}
+];
+
+let gameState = {
+bm_score:0,en_score:0,math_score:0,science_score:0,kafa_score:0,
+total_score:0,daily_score:0,last_date:'',high_score:0,
+bm_progress:0,en_progress:0,math_progress:0,science_progress:0,kafa_progress:0,
+adventure_unlocked:1,
+challenge_bm_level:1,challenge_en_level:1,challenge_math_level:1,challenge_science_level:1,challenge_kafa_level:1,
+stars_total:0
+};
+let savedRecord = null;
+let currentMode = 'adventure'; // or 'challenge'
+let currentSubject = null;
+let currentLevel = 1;
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizCorrect = 0;
+let quizBonus = 0;
+let questionStartTime = 0;
+let timerInterval = null;
+let isBoss = false;
+let bossTimeLeft = 0;
+
+// ==================== DATA SDK ====================
+const dataHandler = {
+  onDataChanged(data) {
+    if (data.length > 0) {
+      savedRecord = data[0];
+      const today = new Date().toISOString().slice(0,10);
+      // Reset daily if new day
+      if (savedRecord.last_date !== today) {
+        // Don't call SDK here, just update display with 0 daily
+        gameState = {...gameState, daily_score: 0};
+        Object.keys(gameState).forEach(k => {
+          if (k !== 'daily_score' && k !== 'last_date' && savedRecord[k] !== undefined) gameState[k] = savedRecord[k];
+        });
+      } else {
+        Object.keys(gameState).forEach(k => {
+          if (savedRecord[k] !== undefined) gameState[k] = savedRecord[k];
+        });
+      }
+    }
+    updateAllDisplays();
+  }
+};
+
+async function saveState() {
+  gameState.last_date = new Date().toISOString().slice(0,10);
+  gameState.total_score = gameState.bm_score + gameState.en_score + gameState.math_score + gameState.science_score + gameState.kafa_score;
+  if (gameState.total_score > gameState.high_score) gameState.high_score = gameState.total_score;
+  if (savedRecord) {
+    const updated = {...savedRecord};
+    Object.keys(gameState).forEach(k => updated[k] = gameState[k]);
+    await window.dataSdk.update(updated);
+  } else {
+    await window.dataSdk.create({player_id: 'player1', ...gameState});
+  }
+}
+
+(async()=>{
+  const r = await window.dataSdk.init(dataHandler);
+  if(!r.isOk) console.error('Data SDK init failed');
+})();
+
+// ==================== ELEMENT SDK ====================
+const defaultConfig = {
+  game_title: 'PENGEMBARAAN ILMU TATA',
+  hero_image_url: '',
+  welcome_text: 'Selamat datang ke dunia ilmu!',
+  background_color: '#1a1a2e',
+  surface_color: '#ffffff1a',
+  text_color: '#ffffff',
+  primary_action_color: '#f59e0b',
+  secondary_action_color: '#8b5cf6',
+  font_family: 'Fredoka',
+  font_size: 16
+};
+
+function applyConfig(cfg) {
+  const t = cfg.game_title || defaultConfig.game_title;
+  const el = document.getElementById('title-text');
+  if(el) el.textContent = t;
+
+  const wt = cfg.welcome_text || defaultConfig.welcome_text;
+  const we = document.getElementById('welcome-text-el');
+  if(we) we.textContent = wt;
+
+  const url = cfg.hero_image_url || defaultConfig.hero_image_url;
+  const img = document.getElementById('hero-img');
+  const svg = document.getElementById('hero-svg');
+  if(url && url.startsWith('https://')) {
+    img.src = url;
+    img.classList.remove('hidden');
+    svg.classList.add('hidden');
+  } else {
+    img.classList.add('hidden');
+    svg.classList.remove('hidden');
+  }
+
+  const ff = cfg.font_family || defaultConfig.font_family;
+  document.body.style.fontFamily = `${ff}, Nunito, sans-serif`;
+
+  const bg = cfg.background_color || defaultConfig.background_color;
+  document.getElementById('app').style.background = `linear-gradient(135deg, ${bg} 0%, ${adjustColor(bg,20)} 50%, ${adjustColor(bg,40)} 100%)`;
+
+  const tc = cfg.text_color || defaultConfig.text_color;
+  document.querySelectorAll('.fredoka').forEach(e=>e.style.color=tc);
+}
+
+function adjustColor(hex, amt) {
+  hex = hex.replace('#','');
+  if(hex.length===3) hex = hex.split('').map(c=>c+c).join('');
+  let r=parseInt(hex.substring(0,2),16), g=parseInt(hex.substring(2,4),16), b=parseInt(hex.substring(4,6),16);
+  r=Math.min(255,r+amt); g=Math.min(255,g+amt); b=Math.min(255,b+amt);
+  return '#'+[r,g,b].map(c=>c.toString(16).padStart(2,'0')).join('');
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (cfg) => { applyConfig(cfg); },
+  mapToCapabilities: (cfg) => ({
+    recolorables: [
+      {get:()=>cfg.background_color||defaultConfig.background_color, set:v=>{cfg.background_color=v;window.elementSdk.setConfig({background_color:v})}},
+      {get:()=>cfg.surface_color||defaultConfig.surface_color, set:v=>{cfg.surface_color=v;window.elementSdk.setConfig({surface_color:v})}},
+      {get:()=>cfg.text_color||defaultConfig.text_color, set:v=>{cfg.text_color=v;window.elementSdk.setConfig({text_color:v})}},
+      {get:()=>cfg.primary_action_color||defaultConfig.primary_action_color, set:v=>{cfg.primary_action_color=v;window.elementSdk.setConfig({primary_action_color:v})}},
+      {get:()=>cfg.secondary_action_color||defaultConfig.secondary_action_color, set:v=>{cfg.secondary_action_color=v;window.elementSdk.setConfig({secondary_action_color:v})}}
+    ],
+    borderables: [],
+    fontEditable: {get:()=>cfg.font_family||defaultConfig.font_family, set:v=>{cfg.font_family=v;window.elementSdk.setConfig({font_family:v})}},
+    fontSizeable: {get:()=>cfg.font_size||defaultConfig.font_size, set:v=>{cfg.font_size=v;window.elementSdk.setConfig({font_size:v})}}
+  }),
+  mapToEditPanelValues: (cfg) => new Map([
+    ['game_title', cfg.game_title||defaultConfig.game_title],
+    ['hero_image_url', cfg.hero_image_url||defaultConfig.hero_image_url],
+    ['welcome_text', cfg.welcome_text||defaultConfig.welcome_text]
+  ])
+});
+
+// ==================== SCREENS ====================
+function goToScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='screen-dashboard') renderDashboard();
+  if(id==='screen-adventure') renderAdventureSubjects();
+  if(id==='screen-challenge') renderChallengeSubjects();
+  updateAllDisplays();
+  lucide.createIcons();
+}
+
+function updateAllDisplays() {
+  const s = gameState;
+  const total = s.bm_score+s.en_score+s.math_score+s.science_score+s.kafa_score;
+  ['landing-total','menu-total'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=total});
+  ['landing-star-count','menu-stars','menu-stars-count'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=s.stars_total||0});
+  const ld=document.getElementById('landing-daily');if(ld)ld.textContent=s.daily_score||0;
+  const mt=document.getElementById('menu-score-total');if(mt)mt.textContent=total;
+  renderMenuCharts();
+}
+
+function renderMenuCharts() {
+  const s = gameState;
+  
+  // Render Radar Chart
+  const svg = document.getElementById('progress-chart');
+  if(svg) {
+    svg.innerHTML = '';
+    const cx = 150, cy = 150, maxR = 120, levels = 5;
+    
+    // Grid circles
+    for(let i=1; i<=levels; i++) {
+      const r = (i/levels) * maxR;
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', cx);
+      circle.setAttribute('cy', cy);
+      circle.setAttribute('r', r);
+      circle.setAttribute('fill', 'none');
+      circle.setAttribute('stroke', 'rgba(255,255,255,0.1)');
+      circle.setAttribute('stroke-width', '1');
+      svg.appendChild(circle);
+    }
+    
+    // Axes
+    const angles = [0, 72, 144, 216, 288];
+    angles.forEach((angle, i) => {
+      const rad = (angle - 90) * Math.PI / 180;
+      const x2 = cx + maxR * Math.cos(rad);
+      const y2 = cy + maxR * Math.sin(rad);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', cx);
+      line.setAttribute('y1', cy);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('stroke', 'rgba(255,255,255,0.1)');
+      line.setAttribute('stroke-width', '1');
+      svg.appendChild(line);
+      
+      // Labels
+      const labelDist = maxR + 25;
+      const lx = cx + labelDist * Math.cos(rad);
+      const ly = cy + labelDist * Math.sin(rad);
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', lx);
+      text.setAttribute('y', ly);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('dominant-baseline', 'middle');
+      text.setAttribute('font-size', '11');
+      text.setAttribute('font-weight', 'bold');
+      text.setAttribute('fill', 'rgba(255,255,255,0.7)');
+      text.textContent = SUBJECTS[i].emoji;
+      svg.appendChild(text);
+    });
+    
+    // Data polygon
+    const points = [];
+    SUBJECTS.forEach((sub, i) => {
+      const prog = Math.min(100, (gameState[sub.id+'_progress']||0) / 15 * 100);
+      const rad = (angles[i] - 90) * Math.PI / 180;
+      const r = (prog / 100) * maxR;
+      const x = cx + r * Math.cos(rad);
+      const y = cy + r * Math.sin(rad);
+      points.push(`${x},${y}`);
+    });
+    
+    const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    polygon.setAttribute('points', points.join(' '));
+    polygon.setAttribute('fill', 'rgba(139, 92, 246, 0.3)');
+    polygon.setAttribute('stroke', 'rgb(139, 92, 246)');
+    polygon.setAttribute('stroke-width', '2.5');
+    svg.appendChild(polygon);
+    
+    // Dots
+    points.forEach((pt, i) => {
+      const [x, y] = pt.split(',').map(Number);
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+      circle.setAttribute('r', '5');
+      circle.setAttribute('fill', SUBJECTS[i].color);
+      circle.setAttribute('stroke', 'rgba(255,255,255,0.5)');
+      circle.setAttribute('stroke-width', '2');
+      svg.appendChild(circle);
+    });
+  }
+  
+  // Render Score Bars
+  const sbContainer = document.getElementById('score-bars');
+  if(sbContainer) {
+    sbContainer.innerHTML = '';
+    SUBJECTS.forEach(sub => {
+      const score = gameState[sub.id+'_score']||0;
+      const maxScore = 1500; // Estimated max
+      const pct = Math.min(100, (score / maxScore) * 100);
+      
+      const barDiv = document.createElement('div');
+      barDiv.className = 'slide-up';
+      barDiv.style.animationDelay = (SUBJECTS.indexOf(sub) * 0.1) + 's';
+      barDiv.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">${sub.emoji}</span>
+          <div class="flex-1">
+            <div class="flex justify-between mb-1">
+              <span class="text-white font-bold text-sm">${sub.name}</span>
+              <span class="text-white/60 text-xs font-bold">${score} pts</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="background:linear-gradient(90deg, ${sub.color}, ${sub.colorDark});width:${pct}%;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      sbContainer.appendChild(barDiv);
+    });
+  }
+}
+
+// ==================== ADVENTURE MODE ====================
+function startAdventure() { goToScreen('screen-adventure'); }
+
+function renderAdventureSubjects() {
+  const c = document.getElementById('adventure-subjects');
+  c.innerHTML = '';
+  SUBJECTS.forEach((s,i) => {
+    const unlocked = i < gameState.adventure_unlocked;
+    const progress = gameState[s.id+'_progress'] || 0;
+    const card = document.createElement('div');
+    card.className = `subject-card bg-gradient-to-br backdrop-blur rounded-3xl p-5 mb-4 flex items-center gap-4 slide-up border border-white/10 shadow-xl ${unlocked?'cursor-pointer hover:scale-105':'locked'}`;
+    card.style.background = unlocked ? `linear-gradient(135deg, ${s.color}20, ${s.colorDark}20)` : 'rgba(255,255,255,0.05)';
+    card.style.animationDelay = (i*0.1)+'s';
+    card.innerHTML = `
+      <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-4xl flex-shrink-0 shadow-lg" style="background:${s.color}30;border:2px solid ${s.color}">${s.emoji}</div>
+      <div class="flex-1 min-w-0">
+        <h4 class="fredoka text-white font-bold text-base">${s.name}</h4>
+        <p class="text-white/60 text-sm font-semibold">${s.world}</p>
+        <div class="progress-bar mt-2"><div class="progress-fill" style="background:linear-gradient(90deg,${s.color},${s.colorDark});width:${Math.min(100,progress/15*100)}%"></div></div>
+      </div>
+      <div class="flex-shrink-0">
+        ${unlocked?`<span class="text-3xl bounce-anim">▶</span>`:`<i data-lucide="lock" class="w-6 h-6 text-white/30"></i>`}
+      </div>`;
+    if(unlocked){
+      card.onclick = () => { playClickSound(); currentMode='adventure'; currentSubject=s; currentLevel=1; showStory(s); };
+    }
+    c.appendChild(card);
+  });
+  lucide.createIcons();
+}
+
+// ==================== CHALLENGE MODE ====================
+function renderChallengeSubjects() {
+  const c = document.getElementById('challenge-subjects');
+  c.innerHTML = '';
+  SUBJECTS.forEach((s,i) => {
+    const card = document.createElement('div');
+    card.className = 'subject-card bg-gradient-to-br backdrop-blur rounded-3xl p-5 mb-4 flex items-center gap-4 cursor-pointer hover:scale-105 border border-white/10 shadow-xl slide-up';
+    card.style.background = `linear-gradient(135deg, ${s.color}20, ${s.colorDark}20)`;
+    card.style.animationDelay = (i*0.1)+'s';
+    const lvl = gameState['challenge_'+s.id+'_level']||1;
+    card.innerHTML = `
+      <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-4xl flex-shrink-0 shadow-lg" style="background:${s.color}30;border:2px solid ${s.color}">${s.emoji}</div>
+      <div class="flex-1 min-w-0">
+        <h4 class="fredoka text-white font-bold text-base">${s.name}</h4>
+        <p class="text-white/60 text-sm font-semibold">Level ${lvl}/5 dibuka</p>
+      </div>
+      <span class="text-3xl">▶</span>`;
+    card.onclick = () => { playClickSound(); currentSubject=s; currentMode='challenge'; showLevels(s); };
+    c.appendChild(card);
+  });
+  lucide.createIcons();
+}
+
+function showLevels(subject) {
+  document.getElementById('level-subject-title').textContent = subject.name;
+  const c = document.getElementById('level-list');
+  c.innerHTML = '';
+  const unlocked = gameState['challenge_'+subject.id+'_level']||1;
+  for(let i=1;i<=5;i++){
+    const isOpen = i <= unlocked;
+    const btn = document.createElement('button');
+    btn.className = `btn-game level-btn w-full max-w-sm rounded-2xl p-5 flex items-center gap-4 slide-up border shadow-lg hover:shadow-2xl ${isOpen?'':'locked'}`;
+    btn.style.background = isOpen ? `linear-gradient(135deg,${subject.color},${subject.colorDark})` : 'rgba(255,255,255,0.08)';
+    btn.style.border = isOpen ? `2px solid ${subject.color}` : '2px solid rgba(255,255,255,0.1)';
+    btn.style.animationDelay = (i*0.1)+'s';
+    btn.innerHTML = `
+      <span class="text-white font-black text-3xl w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(255,255,255,.2)">${i}</span>
+      <span class="text-white/90 font-bold flex-1 text-left">Level ${i}</span>
+      ${isOpen?'<span class="text-2xl bounce-anim">▶</span>':'<i data-lucide="lock" class="w-6 h-6 text-white/30"></i>'}`;
+    if(isOpen){
+      btn.onclick = () => { playClickSound(); currentLevel=i; showStory(subject); };
+    }
+    c.appendChild(btn);
+  }
+  goToScreen('screen-levels');
+}
+
+// ==================== STORY ====================
+const storyTexts = {
+  bm: 'Tata tiba di Hutan Kata yang penuh dengan perkataan ajaib! Bantu Tata mengumpul perkataan dan membina ayat untuk menyelamatkan hutan ini.',
+  en: 'Tata has arrived at Language City! Help Tata learn English words and build sentences to light up the city.',
+  math: 'Tata memasuki Kerajaan Nombor! Selesaikan masalah matematik untuk membuka pintu istana.',
+  science: 'Tata meneroka Dunia Eksperimen! Jawab soalan sains untuk menemui rahsia alam.',
+  kafa: 'Tata memulakan Pengembaraan Hati! Pelajari asas agama, doa, dan akhlak mulia.'
+};
+
+function showStory(subject) {
+  document.getElementById('story-emoji').textContent = subject.emoji;
+  document.getElementById('story-title').textContent = subject.world;
+  document.getElementById('story-text').textContent = storyTexts[subject.id];
+  goToScreen('screen-story');
+}
+
+// ==================== QUESTION BANK ====================
+function generateQuestions(subjectId, level) {
+  const qs = [];
+  const diff = level;
+  if(subjectId==='bm') {
+    if(level===1){
+      const words=[
+        {q:'Amir ______ ke sekolah setiap pagi.',o:['pergi','makan','tidur','duduk'],a:0},
+        {q:'Perkataan manakah kata adjektif?',o:['lari','cantik','buku','meja'],a:1},
+        {q:'"Kucing itu sangat comel." Apakah kata adjektif?',o:['kucing','sangat','comel','itu'],a:2},
+        {q:'Pilih ayat yang betul.',o:['Saya suka makan nasi lemak.','Saya suka makan nasi lemak?','Saya suka makan nasi lemak!','Saya suka makan nasi lemak,'],a:0},
+        {q:'______ kamu tinggal?',o:['Siapa','Bila','Di mana','Mengapa'],a:2},
+        {q:'Perkataan berlawan bagi "besar" ialah:',o:['tinggi','kecil','panjang','luas'],a:1},
+        {q:'Pilih penjodoh bilangan yang betul. Se______ ekor ikan.',o:['buah','ekor','batang','helai'],a:1},
+        {q:'Ayat manakah menggunakan kata kerja?',o:['Dia sangat rajin.','Buku itu tebal.','Ali berlari di padang.','Rumah itu besar.'],a:2},
+        {q:'Saya ______ buku cerita di perpustakaan.',o:['membaca','makan','menulis','mendengar'],a:0},
+        {q:'Ibu memasak nasi ______ dapur.',o:['ke','dari','di','pada'],a:2},
+        {q:'Burung itu terbang ______ langit.',o:['di','ke','dari','pada'],a:0},
+        {q:'Kakak memakai baju yang sangat ______.',o:['besar','cantik','merah','baru'],a:1},
+        {q:'Ali dan Abu ______ ke sekolah bersama-sama.',o:['pergi','makan','bermain','belajar'],a:0},
+        {q:'Kami bermain bola ______ petang.',o:['pada waktu','di','ke','dari'],a:0},
+        {q:'Air itu sangat ______, jangan diminum!',o:['panas','sejuk','dingin','bersih'],a:0},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===2){
+      const words=[
+        {q:'Ali ______ nasi setiap hari.',o:['makan','tidur','duduk','lompat'],a:0},
+        {q:'Perkataan manakah kata nama?',o:['cantik','lari','meja','tinggi'],a:2},
+        {q:'"Bunga itu harum." Apakah maksud "harum"?',o:['busuk','wangi','masam','pahit'],a:1},
+        {q:'Pilih ayat yang betul.',o:['Dia pergi sekolah.','Dia pergi ke sekolah.','Dia sekolah pergi.','Dia pergi sekolah?'],a:1},
+        {q:'______ nama kamu?',o:['Siapa','Apa','Bila','Mengapa'],a:1},
+        {q:'Saya ______ air setiap hari.',o:['minum','makan','tidur','berlari'],a:0},
+        {q:'Ibu memasak di ______.',o:['kamar','dapur','taman','halaman'],a:1},
+        {q:'Adik sedang ______ buku.',o:['menulis','membaca','makan','bermain'],a:1},
+        {q:'Kucing itu sangat ______.',o:['besar','comel','hitam','putih'],a:1},
+        {q:'Kami bermain di ______.',o:['rumah','padang','sekolah','masjid'],a:1},
+        {q:'Bola itu ______ (pilih jawapan yang sesuai)',o:['besar','makan','lari','tidur'],a:0},
+        {q:'Ayah ______ ke pejabat.',o:['pergi','makan','bermain','tidur'],a:0},
+        {q:'Burung terbang di ______.',o:['rumah','langit','taman','padang'],a:1},
+        {q:'Kakak suka makan ______.',o:['buah','nasi','roti','susu'],a:0},
+        {q:'Saya ada seekor ______.',o:['kucing','meja','rumah','buku'],a:0},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===3){
+      const words=[
+        {q:'Perkataan berlawan bagi "panas" ialah:',o:['sejuk','tinggi','besar','laju'],a:0},
+        {q:'Pilih penjodoh bilangan yang betul. Se______ batang pensel',o:['ekor','batang','helai','biji'],a:1},
+        {q:'"Dia berlari dengan laju." Apakah kata kerja?',o:['dia','berlari','dengan','laju'],a:1},
+        {q:'______ kamu datang ke sini?',o:['Bila','Siapa','Apa','Mana'],a:0},
+        {q:'Ayat manakah betul?',o:['Saya suka membaca buku.','Saya suka membaca buku?','Saya suka membaca buku,','Saya suka membaca buku!'],a:0},
+        {q:'Kami belajar ______ kelas.',o:['ke','dari','di dalam','pada'],a:2},
+        {q:'Ikan itu berenang ______ air.',o:['ke','dari','di dalam','pada'],a:2},
+        {q:'Adik menangis kerana ______.',o:['tidur','jatuh','makan','bermain'],a:1},
+        {q:'Baju itu sangat ______.',o:['besar','cantik','lama','baru'],a:1},
+        {q:'Ali membeli se______ buku.',o:['buah','ekor','batang','helai'],a:0},
+        {q:'Dia ______ bola setiap petang.',o:['bermain','makan','tidur','berlari'],a:0},
+        {q:'Pokok itu sangat ______.',o:['pendek','tinggi','hijau','besar'],a:1},
+        {q:'Saya pergi ke sekolah ______ pagi.',o:['pada waktu','di','ke','dari'],a:0},
+        {q:'Mereka sedang ______ televisyen.',o:['makan','menonton','bermain','tidur'],a:1},
+        {q:'Ayah memandu ______ kereta.',o:['sebuah','seorang','seekor','sesuatu'],a:0},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===4){
+      const words=[
+        {q:'Pilih ayat tanya yang betul.',o:['Kamu pergi ke mana','Kamu pergi ke mana?','Kamu pergi ke mana!','Kamu pergi ke mana,'],a:1},
+        {q:'Perkataan "rajin" ialah:',o:['kata kerja','kata adjektif','kata nama','kata hubung'],a:1},
+        {q:'"Murid-murid sedang belajar." Apakah jenis ayat ini?',o:['ayat tanya','ayat seruan','ayat penyata','ayat perintah'],a:2},
+        {q:'Sinonim bagi "gembira":',o:['sedih','suka','marah','takut'],a:1},
+        {q:'______ kamu tidak hadir semalam?',o:['Apa','Bila','Mengapa','Siapa'],a:2},
+        {q:'Saya ______ kerja sekolah setiap hari.',o:['buat','menyiapkan','menulis','membaca'],a:1},
+        {q:'Guru sedang ______ murid.',o:['bermain','makan','mengajar','berlari'],a:2},
+        {q:'Burung itu ______ di atas pokok.',o:['terbang','hinggap','makan','tidur'],a:1},
+        {q:'Kami pergi ke zoo ______ cuti sekolah.',o:['pada','ke','di','dari'],a:0},
+        {q:'Air sungai itu sangat ______.',o:['keruh','jernih','gelap','kotor'],a:1},
+        {q:'Dia membeli se______ kek.',o:['buah','biji','ekor','helai'],a:1},
+        {q:'Adik ______ basikal di taman.',o:['berlari','menunggang','berjalan','bermain'],a:1},
+        {q:'Mereka bermain bola ______ petang.',o:['pada waktu','di','ke','dari'],a:0},
+        {q:'Buku itu ______ oleh Ali.',o:['membaca','dibaca','telah membaca','sedang membaca'],a:1},
+        {q:'Rumah itu sangat ______.',o:['kecil','besar','lama','baru'],a:1},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===5){
+      const words=[
+        {q:'Pilih ayat pasif yang betul.',o:['Ali membaca buku itu.','Buku itu dibaca oleh Ali.','Ali sedang membaca buku itu.','Ali suka membaca buku.'],a:1},
+        {q:'Kata hubung dalam ayat ini: "Saya makan nasi dan minum air."',o:['makan','nasi','dan','air'],a:2},
+        {q:'Pilih peribahasa: "Rajin berusaha akan membawa ______."',o:['gagal','kejayaan','malas','sedih'],a:1},
+        {q:'"Dia sangat pandai." Jenis ayat ini ialah:',o:['tanya','penyata','seruan','perintah'],a:1},
+        {q:'Antonim bagi "cepat":',o:['laju','pantas','lambat','deras'],a:2},
+        {q:'Ali ______ oleh guru kerana rajin.',o:['puji','dipuji','telah puji','akan dipuji'],a:1},
+        {q:'Buku itu ______ di atas meja.',o:['letak','diletakkan','telah letak','sedang letak'],a:1},
+        {q:'Mereka ______ ke sekolah bersama-sama.',o:['pergi','pergi','telah pergi','akan pergi'],a:0},
+        {q:'Saya suka membaca buku ______ masa lapang.',o:['pada','di','ke','dari'],a:0},
+        {q:'Murid itu sangat ______ dalam pelajaran.',o:['malas','cemerlang','rendah','sedang'],a:1},
+        {q:'Dia ______ hadiah kepada ibunya.',o:['beri','memberi','telah beri','akan beri'],a:1},
+        {q:'Kami ______ di padang setiap petang.',o:['bermain','bermain','telah bermain','akan bermain'],a:0},
+        {q:'Air itu ______ diminum kerana panas.',o:['boleh','tidak boleh','boleh jadi','dapat'],a:1},
+        {q:'Mereka ______ kerja dengan tekun.',o:['buat','melakukan','telah buat','akan buat'],a:1},
+        {q:'Adik ______ kerana terjatuh.',o:['tangis','menangis','telah tangis','akan tangis'],a:1},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else {
+      // Fallback for levels beyond 5
+      const words=[
+        {q:'Perkataan berlawan bagi "besar" ialah:',o:['tinggi','kecil','panjang','luas'],a:1},
+        {q:'Pilih kata nama:',o:['lari','meja','cantik','berlari'],a:1},
+        {q:'"Dia berlari dengan cepat." Apakah kata kerja?',o:['dia','berlari','dengan','cepat'],a:1},
+        {q:'Isi tempat kosong: "Saya ______ buku."',o:['membaca','makan','tidur','bermain'],a:0},
+        {q:'Ayat manakah betul?',o:['Dia ke sekolah pergi.','Dia pergi ke sekolah.','Dia sekolah ke pergi.','Dia pergi sekolah ke.'],a:1},
+        {q:'Sinonim bagi "cantik":',o:['jelek','comel','buruk','hodoh'],a:1},
+        {q:'Apakah kata adjektif dalam "Rumah itu sangat besar"?',o:['rumah','itu','sangat','besar'],a:3},
+        {q:'Penjodoh bilangan untuk "burung":',o:['ekor','batang','helai','buah'],a:0},
+        {q:'Kami ______ ke taman semalam.',o:['pergi','makan','tidur','berlari'],a:0},
+        {q:'Burung terbang ______ langit.',o:['di','ke','dari','atas'],a:0},
+        {q:'"Rajin" ialah:',o:['kata kerja','kata nama','kata adjektif','kata tanya'],a:2},
+        {q:'Lawan kata "terang":',o:['gelap','cerah','terang','benderang'],a:0},
+        {q:'______ kamu datang terlambat?',o:['Siapa','Apa','Mengapa','Di mana'],a:2},
+        {q:'Adik ______ mainan kerana sedih.',o:['potong','patah','pecah','hilang'],a:2},
+        {q:'Pilih penjodoh bilangan: se______ pulpen',o:['buah','ekor','batang','helai'],a:2},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    }
+  } else if(subjectId==='en') {
+    if(level===1){
+      const words=[
+        {q:'I ______ a boy.',o:['is','am','are','be'],a:1},
+        {q:'She ______ happy.',o:['is','am','are','be'],a:0},
+        {q:'This is a ______. (cat)',o:['dog','cat','bird','fish'],a:1},
+        {q:'We ______ playing.',o:['is','am','are','be'],a:2},
+        {q:'The sun is ______.',o:['cold','hot','wet','dark'],a:1},
+        {q:'I ______ rice.',o:['eats','eat','eating','eaten'],a:1},
+        {q:'He ______ fast.',o:['run','runs','running','ran'],a:1},
+        {q:'This is my ______.',o:['book','pen','desk','chair'],a:0},
+        {q:'She is a ______.',o:['boy','girl','man','teacher'],a:1},
+        {q:'They ______ football.',o:['plays','play','playing','played'],a:1},
+        {q:'It is a ______.',o:['ball','bat','cat','dog'],a:0},
+        {q:'I ______ a cat.',o:['has','have','having','had'],a:1},
+        {q:'The boy is ______.',o:['sad','happy','angry','tired'],a:1},
+        {q:'We ______ to school.',o:['go','goes','going','gone'],a:0},
+        {q:'She ______ apples.',o:['like','likes','liking','liked'],a:1},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===2){
+      const words=[
+        {q:'He ______ to school every day.',o:['go','goes','going','gone'],a:1},
+        {q:'They ______ playing in the park.',o:['is','am','are','be'],a:2},
+        {q:'This ______ my friend.',o:['is','are','am','be'],a:0},
+        {q:'We ______ lunch now.',o:['eat','eats','are eating','eating'],a:2},
+        {q:'The cat is ______ the table.',o:['in','on','at','under'],a:3},
+        {q:'I ______ a book now.',o:['read','reads','am reading','reading'],a:2},
+        {q:'She ______ a letter.',o:['writes','write','is writing','writing'],a:2},
+        {q:'We ______ football.',o:['plays','play','are playing','playing'],a:2},
+        {q:'He ______ a bike.',o:['have','has','having','had'],a:1},
+        {q:'They ______ TV.',o:['watch','watches','are watching','watching'],a:2},
+        {q:'The dog is ______ the chair.',o:['in','on','under','at'],a:2},
+        {q:'I ______ milk.',o:['likes','like','liking','liked'],a:1},
+        {q:'She ______ to school.',o:['go','goes','going','gone'],a:1},
+        {q:'We ______ English.',o:['studies','study','studying','studied'],a:1},
+        {q:'He ______ an apple.',o:['eat','eats','eating','eaten'],a:1},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===3){
+      const words=[
+        {q:'She ______ to the market yesterday.',o:['go','goes','went','going'],a:2},
+        {q:'I ______ my homework last night.',o:['do','did','done','doing'],a:1},
+        {q:'They ______ football every evening.',o:['plays','play','played','playing'],a:1},
+        {q:'This book is ______ than that one.',o:['big','bigger','biggest','more big'],a:1},
+        {q:'He is the ______ boy in the class.',o:['tall','taller','tallest','more tall'],a:2},
+        {q:'I ______ my grandmother yesterday.',o:['visit','visits','visited','visiting'],a:2},
+        {q:'She ______ dinner last night.',o:['cooks','cook','cooked','cooking'],a:2},
+        {q:'We ______ to the zoo last week.',o:['go','goes','went','going'],a:2},
+        {q:'He is ______ than me.',o:['tall','taller','tallest','more tall'],a:1},
+        {q:'This is the ______ box.',o:['small','smaller','smallest','more small'],a:2},
+        {q:'They ______ yesterday.',o:['play','plays','played','playing'],a:2},
+        {q:'I ______ a bird.',o:['see','sees','saw','seeing'],a:2},
+        {q:'She ______ a book.',o:['buy','buys','bought','buying'],a:2},
+        {q:'We ______ lunch.',o:['have','has','had','having'],a:2},
+        {q:'He ______ fast yesterday.',o:['run','runs','ran','running'],a:2},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===4){
+      const words=[
+        {q:'If it rains, we ______ stay at home.',o:['will','would','are','is'],a:0},
+        {q:'She ______ finished her homework.',o:['have','has','had','having'],a:1},
+        {q:'They ______ been to the zoo.',o:['has','have','had','having'],a:1},
+        {q:'I ______ never seen that movie.',o:['have','has','had','having'],a:0},
+        {q:'He ______ playing when I arrived.',o:['is','was','were','be'],a:1},
+        {q:'She ______ her work.',o:['finish','finishes','has finished','finishing'],a:2},
+        {q:'I ______ that movie before.',o:['see','sees','have seen','seeing'],a:2},
+        {q:'They ______ home already.',o:['go','goes','have gone','going'],a:2},
+        {q:'He ______ when I came.',o:['plays','play','was playing','playing'],a:2},
+        {q:'We ______ for you.',o:['wait','waits','were waiting','waiting'],a:2},
+        {q:'If I study, I ______ the exam.',o:['pass','passes','will pass','passing'],a:2},
+        {q:'She ______ to school.',o:['go','goes','did not go','going'],a:2},
+        {q:'I ______ breakfast.',o:['eat','eats','have eaten','eating'],a:2},
+        {q:'They ______ the work.',o:['finish','finishes','finished','finishing'],a:2},
+        {q:'He ______ a letter.',o:['write','writes','wrote','writing'],a:2},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===5){
+      const words=[
+        {q:'Although it was raining, they ______ playing.',o:['continue','continued','continues','continuing'],a:1},
+        {q:'He ______ to school before it started to rain.',o:['go','goes','had gone','going'],a:2},
+        {q:'If I ______ you, I would study harder.',o:['am','was','were','be'],a:2},
+        {q:'She is ______ intelligent student.',o:['a','an','the','some'],a:1},
+        {q:'The book ______ by Ali yesterday.',o:['write','wrote','was written','written'],a:2},
+        {q:'I ______ my homework before dinner.',o:['finish','finishes','had finished','finishing'],a:2},
+        {q:'She ______ to the library yesterday.',o:['go','goes','went','going'],a:2},
+        {q:'They ______ a house.',o:['build','builds','built','building'],a:2},
+        {q:'He ______ the question.',o:['understand','understands','did not understand','understanding'],a:2},
+        {q:'We ______ English for two years.',o:['learn','learns','have learned','learning'],a:2},
+        {q:'If she studies, she ______.',o:['succeeds','succeed','will succeed','succeeding'],a:2},
+        {q:'The cake ______ by my mother.',o:['make','makes','was made','making'],a:2},
+        {q:'I ______ him yesterday.',o:['see','sees','saw','seeing'],a:2},
+        {q:'They ______ the bus.',o:['take','takes','took','taking'],a:2},
+        {q:'She ______ very kind.',o:['be','been','is','being'],a:2},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else {
+      // Fallback for levels beyond 5
+      const words=[
+        {q:'What is the opposite of "hot"?',o:['Cold','Warm','Big','Small'],a:0},
+        {q:'Choose the correct spelling:',o:['Beautiful','Beutiful','Beautful','Beatiful'],a:0},
+        {q:'Fill in: "She ___ to school."',o:['goes','go','going','gone'],a:0},
+        {q:'"Happy" means:',o:['Gembira','Sedih','Marah','Takut'],a:0},
+        {q:'What is a noun?',o:['Cat','Run','Quick','And'],a:0},
+        {q:'Choose the verb:',o:['Jump','Table','Blue','Under'],a:0},
+        {q:'What color is the sky?',o:['Blue','Red','Green','Yellow'],a:0},
+        {q:'"Big" is an:',o:['Adjective','Noun','Verb','Adverb'],a:0},
+        {q:'Fill in: "I ___ a student."',o:['am','is','are','be'],a:0},
+        {q:'Plural of "child":',o:['Children','Childs','Childes','Childen'],a:0},
+        {q:'What is the past tense of "eat"?',o:['Ate','Eated','Eaten','Eats'],a:0},
+        {q:'"Dog" is a:',o:['Noun','Verb','Adjective','Adverb'],a:0},
+        {q:'Choose the correct sentence:',o:['I like apples.','I apples like.','Like I apples.','Apples like I.'],a:0},
+        {q:'What is an antonym of "fast"?',o:['Slow','Quick','Run','Speed'],a:0},
+        {q:'Fill in: "They ___ playing."',o:['are','is','am','be'],a:0},
+      ];
+      words.forEach(w=>qs.push({...w,type:'mcq'}));
+    }
+  } else if(subjectId==='math') {
+    if(level===1){
+      const mathQ=[
+        {q:'2 + 3 = ?',o:['4','5','6','7'],a:1},
+        {q:'7 − 4 = ?',o:['2','3','4','5'],a:1},
+        {q:'Nombor manakah paling besar?',o:['5','8','3','6'],a:1},
+        {q:'1 puluh = ______',o:['1','5','10','100'],a:2},
+        {q:'Bentuk ini ialah: ⚪',o:['segi empat','bulat','segi tiga','segi lima'],a:1},
+        {q:'4 + 2 = ?',o:['5','6','7','8'],a:1},
+        {q:'9 − 5 = ?',o:['3','4','5','6'],a:1},
+        {q:'3 + 3 = ?',o:['5','6','7','8'],a:1},
+        {q:'10 − 7 = ?',o:['2','3','4','5'],a:1},
+        {q:'5 + 1 = ?',o:['5','6','7','8'],a:1},
+        {q:'8 − 2 = ?',o:['5','6','7','8'],a:1},
+        {q:'6 + 2 = ?',o:['7','8','9','10'],a:1},
+        {q:'7 − 3 = ?',o:['3','4','5','6'],a:1},
+        {q:'1 + 9 = ?',o:['8','9','10','11'],a:2},
+        {q:'2 + 5 = ?',o:['6','7','8','9'],a:1},
+      ];
+      mathQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===2){
+      const mathQ=[
+        {q:'12 + 5 = ?',o:['15','16','17','18'],a:0},
+        {q:'20 − 8 = ?',o:['10','12','14','16'],a:1},
+        {q:'3 × 4 = ?',o:['7','10','12','14'],a:2},
+        {q:'15 ÷ 3 = ?',o:['3','4','5','6'],a:0},
+        {q:'1 jam = ______ minit',o:['30','45','60','90'],a:2},
+        {q:'14 + 6 = ?',o:['18','20','22','24'],a:1},
+        {q:'18 − 9 = ?',o:['8','9','10','11'],a:1},
+        {q:'5 × 2 = ?',o:['8','10','12','14'],a:1},
+        {q:'12 ÷ 4 = ?',o:['2','3','4','5'],a:1},
+        {q:'10 + 10 = ?',o:['18','20','22','24'],a:1},
+        {q:'25 − 5 = ?',o:['18','20','22','24'],a:1},
+        {q:'6 × 3 = ?',o:['16','18','20','22'],a:1},
+        {q:'16 ÷ 2 = ?',o:['6','8','10','12'],a:1},
+        {q:'30 + 5 = ?',o:['33','35','37','39'],a:1},
+        {q:'40 − 10 = ?',o:['28','30','32','34'],a:1},
+      ];
+      mathQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===3){
+      const mathQ=[
+        {q:'1/2 + 1/2 = ?',o:['1/2','1','2','0'],a:1},
+        {q:'3/4 − 1/4 = ?',o:['1/4','2/4','3/4','1'],a:1},
+        {q:'0.5 + 0.5 = ?',o:['0.5','1','1.5','2'],a:1},
+        {q:'45 + 36 = ?',o:['71','81','91','101'],a:1},
+        {q:'100 − 25 = ?',o:['65','70','75','80'],a:2},
+        {q:'2/4 = ______ (dipermudahkan)',o:['1/4','1/2','3/4','1'],a:1},
+        {q:'0.2 + 0.3 = ?',o:['0.4','0.5','0.6','0.7'],a:1},
+        {q:'50 + 20 = ?',o:['65','70','75','80'],a:1},
+        {q:'90 − 40 = ?',o:['45','50','55','60'],a:1},
+        {q:'6 × 4 = ?',o:['20','22','24','26'],a:2},
+        {q:'20 ÷ 5 = ?',o:['3','4','5','6'],a:1},
+        {q:'3/3 = ?',o:['0','1/2','1','2'],a:2},
+        {q:'0.1 + 0.9 = ?',o:['0.9','1','1.1','1.9'],a:1},
+        {q:'80 + 10 = ?',o:['85','90','95','100'],a:1},
+        {q:'60 − 30 = ?',o:['25','30','35','40'],a:1},
+      ];
+      mathQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===4){
+      const mathQ=[
+        {q:'25% daripada 200 = ?',o:['25','40','50','75'],a:2},
+        {q:'3.5 + 2.5 = ?',o:['5','6','7','8'],a:0},
+        {q:'120 ÷ 6 = ?',o:['10','20','30','40'],a:1},
+        {q:'Luas segi empat: 5 × 4 = ?',o:['9','20','25','30'],a:1},
+        {q:'2/5 + 1/5 = ?',o:['2/5','3/5','4/5','1'],a:1},
+        {q:'10% daripada 100 = ?',o:['5','10','15','20'],a:1},
+        {q:'4.2 + 1.8 = ?',o:['5.0','6.0','7.0','8.0'],a:1},
+        {q:'15 × 2 = ?',o:['25','30','35','40'],a:1},
+        {q:'100 ÷ 4 = ?',o:['20','25','30','35'],a:1},
+        {q:'1/2 daripada 20 = ?',o:['8','10','12','14'],a:1},
+        {q:'200 − 75 = ?',o:['110','120','125','135'],a:2},
+        {q:'5 × 5 = ?',o:['20','25','30','35'],a:1},
+        {q:'0.5 × 10 = ?',o:['4','5','6','7'],a:1},
+        {q:'3/6 = ______ (dipermudahkan)',o:['1/3','1/2','2/3','1'],a:1},
+        {q:'60 ÷ 3 = ?',o:['18','20','22','24'],a:1},
+      ];
+      mathQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===5){
+      const mathQ=[
+        {q:'40% daripada 150 = ?',o:['50','60','70','80'],a:1},
+        {q:'2.75 + 1.25 = ?',o:['3','4','5','6'],a:2},
+        {q:'144 ÷ 12 = ?',o:['10','11','12','13'],a:2},
+        {q:'Perimeter segi empat (6 + 4 + 6 + 4) = ?',o:['16','18','20','24'],a:2},
+        {q:'3/4 × 8 = ?',o:['4','5','6','7'],a:2},
+        {q:'50% daripada 80 = ?',o:['35','40','45','50'],a:1},
+        {q:'1.5 × 4 = ?',o:['5','6','7','8'],a:1},
+        {q:'250 − 125 = ?',o:['120','125','130','135'],a:1},
+        {q:'5/10 = ______ (dipermudahkan)',o:['1/3','1/2','2/3','3/4'],a:1},
+        {q:'90 ÷ 9 = ?',o:['8','9','10','11'],a:2},
+        {q:'7 × 8 = ?',o:['54','56','58','60'],a:1},
+        {q:'3.6 + 2.4 = ?',o:['5.0','6.0','7.0','8.0'],a:1},
+        {q:'100 − 33 = ?',o:['65','67','70','75'],a:1},
+        {q:'1/4 daripada 20 = ?',o:['3','5','7','9'],a:1},
+        {q:'12 × 12 = ?',o:['140','144','148','152'],a:1},
+      ];
+      mathQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else {
+      // Fallback for levels beyond 5
+      for(let i=0;i<15;i++){
+        const table = Math.min(12, diff+1+Math.floor(Math.random()*3));
+        const mul = Math.floor(Math.random()*12)+1;
+        const answer = table*mul;
+        const opts = [answer];
+        while(opts.length<4){const wrong=answer+Math.floor(Math.random()*21)-10;if(wrong!==answer&&wrong>0&&!opts.includes(wrong))opts.push(wrong)}
+        opts.sort(()=>Math.random()-.5);
+        qs.push({q:`${table} × ${mul} = ?`, o:opts.map(String), a:opts.indexOf(answer), type:'mcq'});
+      }
+    }
+  } else if(subjectId==='science') {
+    if(level===1){
+      const sciQ=[
+        {q:'Manusia memerlukan ______ untuk bernafas.',o:['air','udara','tanah','api'],a:1},
+        {q:'Tumbuhan memerlukan ______ untuk hidup.',o:['cahaya matahari','batu','besi','plastik'],a:0},
+        {q:'Haiwan manakah boleh terbang?',o:['kucing','ikan','burung','lembu'],a:2},
+        {q:'Air dalam bentuk pepejal dipanggil:',o:['wap','ais','gas','minyak'],a:1},
+        {q:'Matahari memberi kita ______.',o:['bunyi','cahaya dan haba','angin','tanah'],a:1},
+        {q:'Kita minum ______ untuk hidup.',o:['susu','air','jus','sirap'],a:1},
+        {q:'Ikan hidup di ______.',o:['darat','air','udara','tanah'],a:1},
+        {q:'Tumbuhan berwarna hijau kerana ______.',o:['cahaya','klorofil','air','tanah'],a:1},
+        {q:'Kita bernafas menggunakan ______.',o:['hati','paru-paru','perut','otak'],a:1},
+        {q:'Siang menjadi terang kerana ______.',o:['bulan','lampu','matahari','bintang'],a:2},
+        {q:'Haiwan makan untuk dapat ______.',o:['berat','tenaga','warna','saiz'],a:1},
+        {q:'Air panas boleh jadi ______.',o:['ais','wap','pasir','batu'],a:1},
+        {q:'Pokok perlukan ______ untuk membesar.',o:['cahaya','api','ais','wap'],a:0},
+        {q:'Kita lihat dengan ______.',o:['telinga','hidung','mata','mulut'],a:2},
+        {q:'Bunyi kita dengar dengan ______.',o:['mata','lidah','telinga','hidung'],a:2},
+      ];
+      sciQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===2){
+      const sciQ=[
+        {q:'Apakah fungsi akar tumbuhan?',o:['menyerap air','menghasilkan bunyi','bernafas','bergerak'],a:0},
+        {q:'Tenaga digunakan untuk:',o:['tidur sahaja','bergerak dan bekerja','menangis','diam'],a:1},
+        {q:'Bahan yang boleh terapung ialah:',o:['batu','besi','kayu','pasir'],a:2},
+        {q:'Haiwan yang hidup di darat ialah:',o:['ikan','paus','harimau','sotong'],a:2},
+        {q:'Kita perlukan makanan untuk:',o:['bermain','tenaga','tidur','bercakap'],a:1},
+        {q:'Daun membuat makanan melalui ______.',o:['fotosintesis','respirasi','pencernaan','pengoksidaan'],a:0},
+        {q:'Air hujan datang dari ______.',o:['tanah','awan','laut','sungai'],a:1},
+        {q:'Kita gunakan tenaga untuk ______.',o:['tertidur','bergerak','berdiam','berubah'],a:1},
+        {q:'Haiwan bernafas menggunakan ______.',o:['mulut','paru-paru atau insang','perut','otak'],a:1},
+        {q:'Matahari adalah sumber ______.',o:['air','tenaga','angin','tanah'],a:1},
+        {q:'Bumi kita berbentuk ______.',o:['kubus','sfera','segitiga','segiempat'],a:1},
+        {q:'Kita minum air untuk kekal ______.',o:['gemuk','sihat','lembap','sejuk'],a:1},
+        {q:'Angin adalah udara yang ______.',o:['lembap','bergerak','panas','sejuk'],a:1},
+        {q:'Pokok menghasilkan ______.',o:['karbon dioksida','oksigen','air','api'],a:1},
+        {q:'Air boleh mengalir kerana sifatnya ______.',o:['pepejal','cecair','gas','plasma'],a:1},
+      ];
+      sciQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===3){
+      const sciQ=[
+        {q:'Apakah fungsi jantung?',o:['bernafas','mengepam darah','melihat','makan'],a:1},
+        {q:'Tenaga elektrik boleh menghasilkan:',o:['bunyi sahaja','cahaya dan haba','air','tanah'],a:1},
+        {q:'Apakah kitaran air?',o:['air hilang','air berulang dalam alam','air membeku sahaja','air kering'],a:1},
+        {q:'Bahan yang tidak boleh larut dalam air:',o:['gula','garam','pasir','sirap'],a:2},
+        {q:'Apakah graviti?',o:['daya menolak','daya menarik objek ke bawah','cahaya','bunyi'],a:1},
+        {q:'Darah mengalir dalam ______.',o:['perut','salur darah','paru-paru','hati'],a:1},
+        {q:'Air menyejat menjadi ______.',o:['ais','wap','pasir','batu'],a:1},
+        {q:'Hujan berlaku melalui ______.',o:['pengewapan','pemeluwapan','pembekuan','pencairan'],a:1},
+        {q:'Elektrik mengalir dalam ______.',o:['udara','litar','tanah','air'],a:1},
+        {q:'Tumbuhan membuat makanan melalui ______.',o:['respirasi','fotosintesis','pencernaan','pengoksidaan'],a:1},
+        {q:'Bumi berputar menyebabkan ______.',o:['panas','musim','siang dan malam','hujan'],a:2},
+        {q:'Kita bernafas oksigen dan keluarkan ______.',o:['nitrogen','karbon dioksida','hidrogen','neon'],a:1},
+        {q:'Magnet menarik bahan ______.',o:['kayu','logam','plastik','kertas'],a:1},
+        {q:'Air membeku menjadi ______.',o:['wap','ais','pasir','batu'],a:1},
+        {q:'Bunyi bergerak melalui ______.',o:['vakum','cahaya','medium','ruang'],a:2},
+      ];
+      sciQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===4){
+      const sciQ=[
+        {q:'Apakah sumber tenaga boleh diperbaharui?',o:['arang batu','minyak','matahari','gas'],a:2},
+        {q:'Litar lengkap membolehkan:',o:['elektrik berhenti','lampu menyala','air mengalir','bunyi hilang'],a:1},
+        {q:'Apakah fungsi paru-paru?',o:['mengepam darah','bernafas','melihat','bergerak'],a:1},
+        {q:'Apakah ekosistem?',o:['benda mati sahaja','hubungan hidupan dan persekitaran','air sahaja','tanah sahaja'],a:1},
+        {q:'Bahan konduktor ialah bahan yang:',o:['tidak hantar elektrik','hantar elektrik','simpan air','ringan'],a:1},
+        {q:'Matahari ialah sumber tenaga ______.',o:['sampingan','alternatif','utama','baharu'],a:2},
+        {q:'Litar terbuka menyebabkan lampu ______.',o:['menyala terang','berkedip','tidak menyala','pecah'],a:2},
+        {q:'Tumbuhan menghasilkan makanan melalui ______.',o:['respirasi','fotosintesis','pencernaan','pemindahan'],a:1},
+        {q:'Haiwan bergantung kepada ______ untuk hidup.',o:['cahaya','makanan','udara','air'],a:1},
+        {q:'Tenaga tidak boleh dicipta atau ______.',o:['diubah','dimusnahkan','dipindah','disimpan'],a:1},
+        {q:'Bunyi bergerak lebih cepat dalam ______.',o:['gas','cecair','pepejal','vakum'],a:2},
+        {q:'Air mendidih pada ______ darjah Celsius.',o:['50','100','150','200'],a:1},
+        {q:'Bumi beredar mengelilingi ______.',o:['bulan','matahari','bintang','komet'],a:1},
+        {q:'Rantai makanan menunjukkan ______.',o:['jenis makanan','hubungan makan','saiz haiwan','warna tumbuhan'],a:1},
+        {q:'Elektrik memerlukan ______ untuk mengalir.',o:['udara','litar lengkap','air','cahaya'],a:1},
+      ];
+      sciQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else if(level===5){
+      const sciQ=[
+        {q:'Apakah daya geseran?',o:['daya menolak','daya melawan pergerakan','daya tarikan','daya graviti'],a:1},
+        {q:'Apakah fungsi sistem rangka?',o:['bernafas','menyokong badan','mengepam darah','melihat'],a:1},
+        {q:'Apakah tenaga kinetik?',o:['tenaga tersimpan','tenaga pergerakan','tenaga cahaya','tenaga haba'],a:1},
+        {q:'Apakah kesan pencemaran udara?',o:['udara bersih','kesihatan terjejas','pokok tumbuh cepat','air bertambah'],a:1},
+        {q:'Apakah bahan penebat?',o:['hantar elektrik','tidak hantar elektrik','hasilkan elektrik','simpan tenaga'],a:1},
+        {q:'Tenaga boleh berubah bentuk tetapi tidak boleh ______.',o:['diubah','hilang','dipindah','disimpan'],a:1},
+        {q:'Air menyejat disebabkan oleh ______.',o:['tekanan','haba','graviti','geseran'],a:1},
+        {q:'Tumbuhan menghasilkan oksigen melalui ______.',o:['respirasi','fotosintesis','pencernaan','pengoksidaan'],a:1},
+        {q:'Sistem pernafasan melibatkan ______ dan paru-paru.',o:['tekak','hidung','mulut','perut'],a:1},
+        {q:'Magnet mempunyai dua ______.',o:['sisi','hujung','kutub','pusat'],a:2},
+        {q:'Tenaga cahaya datang dari ______.',o:['lampu','api','matahari','lilin'],a:2},
+        {q:'Bumi berputar pada paksinya menyebabkan ______.',o:['musim','suhu','siang dan malam','hujan'],a:2},
+        {q:'Haiwan herbivor makan ______.',o:['daging','tumbuhan','ikan','segala-gala'],a:1},
+        {q:'Daya graviti menarik objek ke ______.',o:['atas','tepi','samping','bawah'],a:3},
+        {q:'Air boleh wujud dalam tiga ______.',o:['bentuk','warna','suhu','saiz'],a:0},
+      ];
+      sciQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    } else {
+      // Fallback for levels beyond 5
+      const sciQ=[
+        {q:'Apakah organ yang mengepam darah?',o:['Jantung','Hati','Paru-paru','Otak'],a:0},
+        {q:'Haiwan yang bertelur dipanggil:',o:['Ovipar','Vivipar','Ovovivipar','Herbivor'],a:0},
+        {q:'Apakah gas yang kita perlukan?',o:['Oksigen','Karbon dioksida','Nitrogen','Hidrogen'],a:0},
+        {q:'Tumbuhan membuat makanan melalui:',o:['Fotosintesis','Respirasi','Perkumuhan','Pencernaan'],a:0},
+        {q:'Planet ke-3 dari Matahari:',o:['Bumi','Marikh','Zuhrah','Utarid'],a:0},
+        {q:'Air mendidih pada suhu:',o:['100°C','0°C','50°C','200°C'],a:0},
+        {q:'Apakah fungsi paru-paru?',o:['Bernafas','Mencerna','Berfikir','Mengepam darah'],a:0},
+        {q:'Haiwan yang makan tumbuhan:',o:['Herbivor','Karnivor','Omnivor','Dekomposer'],a:0},
+        {q:'Bahagian tumbuhan yang menyerap air:',o:['Akar','Daun','Batang','Bunga'],a:0},
+        {q:'Kulit melindungi tubuh daripada:',o:['Kuman','Makanan','Air','Cahaya'],a:0},
+        {q:'Berapa mata manusia ada?',o:['2','1','3','4'],a:0},
+        {q:'Gigi digunakan untuk:',o:['Mengunyah','Bernafas','Melihat','Mendengar'],a:0},
+        {q:'Katak ialah haiwan:',o:['Amfibia','Mamalia','Reptilia','Ikan'],a:0},
+        {q:'Matahari ialah:',o:['Bintang','Planet','Bulan','Komet'],a:0},
+        {q:'Apa yang diperlukan tumbuhan untuk hidup?',o:['Air, cahaya, udara','Api, batu, pasir','Ais, garam, gula','Besi, kayu, kertas'],a:0},
+      ];
+      sciQ.forEach(w=>qs.push({...w,type:'mcq'}));
+    }
+  } else if(subjectId==='kafa') {
+    const kafaQ = [
+      {q:'Berapa rukun Islam?', o:['5','4','6','3'], a:0},
+      {q:'Rukun Islam pertama:', o:['Syahadah','Solat','Puasa','Zakat'], a:0},
+      {q:'Berapa waktu solat dalam sehari?', o:['5','3','4','6'], a:0},
+      {q:'Doa sebelum makan dimulai dengan:', o:['Bismillah','Alhamdulillah','Subhanallah','Astaghfirullah'], a:0},
+      {q:'Nabi terakhir ialah:', o:['Muhammad SAW','Isa AS','Musa AS','Ibrahim AS'], a:0},
+      {q:'Kitab suci umat Islam:', o:['Al-Quran','Injil','Taurat','Zabur'], a:0},
+      {q:'Bulan puasa dipanggil:', o:['Ramadan','Syawal','Zulhijjah','Rejab'], a:0},
+      {q:'Berapa rukun iman?', o:['6','5','4','7'], a:0},
+      {q:'Kiblat umat Islam ialah:', o:['Kaabah','Masjid Nabawi','Masjid Al-Aqsa','Madinah'], a:0},
+      {q:'Doa selepas makan:', o:['Alhamdulillah','Bismillah','Subhanallah','Allahu Akbar'], a:0},
+      {q:'Akhlak baik termasuk:', o:['Jujur','Berbohong','Bakhil','Sombong'], a:0},
+      {q:'Ibadat haji dilakukan di:', o:['Makkah','Madinah','Jerusalem','Kaherah'], a:0},
+      {q:'Solat Subuh berapa rakaat?', o:['2','3','4','1'], a:0},
+      {q:'Zakat bermaksud:', o:['Membersihkan harta','Berpuasa','Bersolat','Mengembara'], a:0},
+      {q:'Sifat terpuji Nabi Muhammad:', o:['Amanah','Sombong','Pemarah','Bakhil'], a:0},
+    ];
+    kafaQ.forEach(w=>qs.push({...w,type:'mcq'}));
+  }
+  // Shuffle and pick 15
+  qs.sort(()=>Math.random()-.5);
+  return qs.slice(0,15);
+}
+
+// ==================== QUIZ ====================
+function startQuiz() {
+  quizQuestions = generateQuestions(currentSubject.id, currentLevel);
+  quizIndex = 0; quizScore = 0; quizCorrect = 0; quizBonus = 0;
+  isBoss = false;
+  showQuestion();
+  goToScreen('screen-quiz');
+}
+
+function showQuestion() {
+  if(quizIndex >= quizQuestions.length) {
+    // Boss round at end (timed)
+    if(!isBoss && currentMode==='adventure') {
+      isBoss = true;
+      startBossRound();
+      return;
+    }
+    finishQuiz();
+    return;
+  }
+  const q = quizQuestions[quizIndex];
+  document.getElementById('quiz-counter').textContent = `${quizIndex+1}/${quizQuestions.length}`;
+  document.getElementById('quiz-progress').style.width = `${(quizIndex/quizQuestions.length)*100}%`;
+  document.getElementById('quiz-score').textContent = quizScore;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('question-card').className = 'bg-white/10 backdrop-blur rounded-2xl p-5 mb-4 bounce-in';
+
+  const oc = document.getElementById('options-container');
+  oc.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn bg-white/10 backdrop-blur text-white font-bold rounded-xl p-3.5 text-left border-2 border-white/10 slide-up';
+    btn.style.animationDelay = (i*0.08)+'s';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    oc.appendChild(btn);
+  });
+
+  questionStartTime = Date.now();
+
+  // Show timer for boss
+  const tc = document.getElementById('timer-container');
+  if(isBoss) {
+    tc.classList.remove('hidden');
+  } else {
+    tc.classList.add('hidden');
+  }
+}
+
+function selectAnswer(idx, btn) {
+  const q = quizQuestions[quizIndex];
+  const allBtns = document.querySelectorAll('#options-container .option-btn');
+  allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+  const timeTaken = (Date.now() - questionStartTime) / 1000;
+  const speedBonus = Math.max(0, Math.floor((10 - timeTaken) * 2));
+
+  if(idx === q.a) {
+    btn.classList.add('correct');
+    playCorrectSound();
+    quizCorrect++;
+    const pts = 10 + speedBonus;
+    quizScore += pts;
+    quizBonus += speedBonus;
+    showToast('✅ Betul! +' + pts, '#22c55e');
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.a].classList.add('correct');
+    playWrongSound();
+    showToast('❌ Salah!', '#ef4444');
+  }
+
+  setTimeout(() => { quizIndex++; showQuestion(); }, 1200);
+}
+
+function startBossRound() {
+  // Add 3 timed bonus questions
+  const bonusQs = generateQuestions(currentSubject.id, currentLevel+1).slice(0,3);
+  bonusQs.forEach(bq => quizQuestions.push(bq));
+  showToast('⚔️ Cabaran Boss! Jawab dengan pantas!', '#f59e0b');
+  bossTimeLeft = 30;
+  document.getElementById('timer-container').classList.remove('hidden');
+  updateTimer();
+  timerInterval = setInterval(() => {
+    bossTimeLeft -= 0.1;
+    updateTimer();
+    if(bossTimeLeft <= 0) {
+      clearInterval(timerInterval);
+      finishQuiz();
+    }
+  }, 100);
+  setTimeout(() => showQuestion(), 800);
+}
+
+function updateTimer() {
+  const pct = Math.max(0, (bossTimeLeft / 30) * 100);
+  document.getElementById('timer-fill').style.width = pct + '%';
+}
+
+function confirmQuit() { document.getElementById('quit-overlay').classList.remove('hidden'); }
+function quitQuiz() {
+  clearInterval(timerInterval);
+  document.getElementById('quit-overlay').classList.add('hidden');
+  if(currentMode==='adventure') goToScreen('screen-adventure');
+  else goToScreen('screen-challenge');
+}
+
+function goBackFromResults() {
+  if(currentMode==='adventure') goToScreen('screen-adventure');
+  else showLevels(currentSubject);
+}
+
+async function finishQuiz() {
+  clearInterval(timerInterval);
+  document.getElementById('timer-container').classList.add('hidden');
+
+  const total = quizQuestions.length;
+  const pct = quizCorrect / total;
+  const stars = pct >= .9 ? 5 : pct >= .7 ? 4 : pct >= .5 ? 3 : pct >= .3 ? 2 : 1;
+
+  // Update scores
+  gameState[currentSubject.id+'_score'] = (gameState[currentSubject.id+'_score']||0) + quizScore;
+  gameState.daily_score = (gameState.daily_score||0) + quizScore;
+  gameState.stars_total = (gameState.stars_total||0) + stars;
+
+  // Progress
+  if(currentMode==='adventure') {
+    gameState[currentSubject.id+'_progress'] = Math.max(gameState[currentSubject.id+'_progress']||0, quizCorrect);
+    if(pct >= .5) {
+      const si = SUBJECTS.findIndex(s=>s.id===currentSubject.id);
+      gameState.adventure_unlocked = Math.max(gameState.adventure_unlocked, si+2);
+    }
+  } else {
+    if(pct >= .5) {
+      const key = 'challenge_'+currentSubject.id+'_level';
+      gameState[key] = Math.max(gameState[key]||1, currentLevel+1);
+    }
+  }
+
+  await saveState();
+
+  // Show results
+  document.getElementById('result-correct').textContent = quizCorrect;
+  document.getElementById('result-wrong').textContent = total - quizCorrect;
+  document.getElementById('result-score').textContent = quizScore;
+  document.getElementById('result-bonus').textContent = quizBonus;
+
+  const sc = document.getElementById('result-stars');
+  sc.innerHTML = '';
+  for(let i=0;i<5;i++){
+    const s = document.createElement('span');
+    s.className = 'star-pop';
+    s.style.animationDelay = (i*0.2)+'s';
+    s.innerHTML = i<stars ? '⭐' : '☆';
+    s.style.fontSize = '28px';
+    sc.appendChild(s);
+    if(i<stars) playStarSound(i);
+  }
+
+  playVictorySound();
+  spawnConfetti();
+  goToScreen('screen-results');
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const c = document.getElementById('dashboard-content');
+  const s = gameState;
+  const total = s.bm_score+s.en_score+s.math_score+s.science_score+s.kafa_score;
+  c.innerHTML = `
+    <div class="bg-gradient-to-br from-yellow-400/20 to-yellow-500/10 backdrop-blur rounded-3xl p-6 text-center border border-yellow-400/30 shadow-lg">
+      <div class="flex items-center gap-3 justify-center mb-2"><span class="text-4xl bounce-anim">⭐</span><span class="text-yellow-400 fredoka text-4xl font-black">${s.stars_total||0}</span></div>
+      <p class="text-white/70 text-sm font-bold">Jumlah Bintang</p>
+    </div>
+    <div class="grid grid-cols-3 gap-3">
+      <div class="bg-green-500/20 backdrop-blur rounded-2xl p-4 text-center border border-green-400/30 shadow-lg"><p class="text-green-400 font-black text-2xl">${s.daily_score||0}</p><p class="text-white/60 text-xs mt-1 font-semibold">Harian</p></div>
+      <div class="bg-blue-500/20 backdrop-blur rounded-2xl p-4 text-center border border-blue-400/30 shadow-lg"><p class="text-blue-400 font-black text-2xl">${total}</p><p class="text-white/60 text-xs mt-1 font-semibold">Terkumpul</p></div>
+      <div class="bg-purple-500/20 backdrop-blur rounded-2xl p-4 text-center border border-purple-400/30 shadow-lg"><p class="text-purple-400 font-black text-2xl">${s.high_score||0}</p><p class="text-white/60 text-xs mt-1 font-semibold">Tertinggi</p></div>
+    </div>
+    <h4 class="fredoka text-white font-black text-lg mt-4 mb-3">📊 Kemajuan Subjek</h4>
+    ${SUBJECTS.map(sub=>{
+      const score = s[sub.id+'_score']||0;
+      const prog = s[sub.id+'_progress']||0;
+      const pct = Math.min(100, prog/15*100);
+      return `<div class="bg-gradient-to-r backdrop-blur rounded-2xl p-4 flex items-center gap-4 border border-white/10 shadow-lg" style="background: linear-gradient(135deg, ${sub.color}15, ${sub.colorDark}15)">
+        <span class="text-3xl">${sub.emoji}</span>
+        <div class="flex-1">
+          <div class="flex justify-between mb-1"><span class="text-white font-bold text-sm">${sub.name}</span><span class="text-white/60 text-xs font-bold">${score} pts</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="background:linear-gradient(90deg, ${sub.color}, ${sub.colorDark});width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+// ==================== CONFETTI ====================
+function spawnConfetti() {
+  const colors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#ec4899'];
+  for(let i=0;i<30;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random()*100+'%';
+    p.style.top = '-10px';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay = Math.random()*0.5+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 2000);
+  }
+}
+
+// ==================== TOAST ====================
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.style.color = '#fff';
+  t.classList.remove('hidden');
+  setTimeout(()=>t.classList.add('hidden'), 1500);
+}
+
+// ==================== SPARKLES ====================
+function createSparkles(){
+  const c=document.getElementById('landing-sparkles');
+  if(!c)return;
+  c.innerHTML='';
+  for(let i=0;i<20;i++){
+    const s=document.createElement('div');
+    s.className='sparkle';
+    s.style.cssText=`position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(255,200,0,0.6);left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s`;
+    c.appendChild(s);
+  }
+}
+
+// ==================== INIT ====================
+createSparkles();
+lucide.createIcons();
+updateAllDisplays();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9eefea48e74b14eb',t:'MTc3NjY0MzcxNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
